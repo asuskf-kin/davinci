@@ -39,7 +39,7 @@ producen bronze/silver/gold (los consume, no los genera).
 
 ## 4. Requisitos funcionales
 
-**RF-01 · Entrada única.** `python -m src.main <comando> [flags]` con `evaluar` o `cadenas`; comando desconocido →
+**RF-01 · Entrada única.** `python -m src.main <comando> [flags]` con `evaluar`, `cadenas`, `rastreo` o `inventario`; comando desconocido →
 ayuda y código 2. *Test:* `Entrada.test_comando_desconocido`.
 
 **RF-02 · Bitácora.** Cada corrida se anota en `state/corridas.jsonl` (comando, argv, código, error, segundos), también
@@ -103,6 +103,11 @@ y una sola nota si la cadena no vende el análisis; Producto × cadena (formato 
 producto, tiendas que lo compraron, % de sus tiendas, revenue); Top por ciudad. "Independientes" solo con
 `--independientes`. Si el Excel anterior está abierto se guarda una copia con la hora.
 
+**RF-15 · Inventario de clients bottler.** `inventario` lee las bases de `src/config/inventario.BASES` (solo lectura),
+cuenta solo PdV con lat/long válida en el país, separa moderno/tradicional por la etiqueta del dato (o "inferido" /
+"nombre del archivo") y elige por canal la base con más PdV (empate → más reciente). Embotelladoras de `SIN_DATOS`
+salen con "No hay datos" y la razón, nunca 0. *Tests:* clase `Inventario`.
+
 ## 5. Requisitos no funcionales
 
 | Id | Requisito | Evidencia |
@@ -122,10 +127,14 @@ flowchart LR
   HOOK["runtime/sandbox.py"] -. revisa cada comando .-> M
   E --> EV["evaluar\nevaluacion · excel · mapa"]
   E --> CA["cadenas\ncadenas · cadenas_excel · tablero · comparativo"]
+  E --> RA["rastreo\nrastreo (manifiesto en data/rastreo)"]
+  E --> IN["inventario\ninventario · verificar()"]
+  RA & IN --> B
+  IN -. reusa columnas y fecha .-> RA
   EV & CA --> DWH["dwh.py"] --> B["blob.py (solo lectura,\nbronze/silver/gold)"] --> AZ[("Azure Blob\nprospecting-data")]
   CA --> INEGI["inegi.py"] --> WS[("INEGI wscatgeo")]
   EV & CA --> MARCA["marca.py"] --> SK[".claude/skills/brand-guidelines-kin"]
-  EV & CA --> OUT[["outputs/{fecha}_{nombre}/"]]
+  EV & CA & RA & IN --> OUT[["outputs/{fecha}_{nombre}/"]]
 ```
 
 ## 7. Modelo de datos
@@ -145,6 +154,8 @@ flowchart LR
 |---|---|---|
 | `evaluar` | `--pais --analisis --embotelladores` | `outputs/{f}_cp_{analisis}_{pais}/cp_{analisis}_{pais}.xlsx`, `…_mapa.html`, `evaluacion_metadata.json` |
 | `cadenas` | `--pais --analisis --embotelladores --cadenas [--otras] [--territorios]` | `outputs/{f}_cadenas_{analisis}_{pais o territorios}/cadenas_….xlsx`, `tablero_….html`, `cadenas_metadata.json` |
+| `rastreo` | `--pais --cadena [--solo procesar\|inferir] [--hilos]` | `outputs/{f}_rastreo_{cadena}_{pais}/rastreo_{cadena}_{pais}.xlsx` |
+| `inventario` | `--pais [--embotelladores]` | `outputs/{f}_clients_bottler_{pais}/clients_bottler_{pais}.xlsx` + `.json` |
 
 ## 9. Reglas de negocio
 
@@ -180,8 +191,12 @@ flowchart LR
 | D-03 | La franquicia aproximada puede dar falsos positivos (p. ej. "COSCO"); se mitigan con exclusiones en config y la alerta "verificar" | Media |
 | D-04 | Indicadores "solo Femsa" (venta del mes, potencial) se muestran en 0 para territorios sin el dato en la hoja Comparativo | Baja |
 | D-05 | Sin pruebas de punta a punta de los comandos (dependen del blob) | Media |
+| D-06 | `inventario` usa bases fijas en `src/config/inventario.BASES`: un archivo nuevo no se detecta solo | Media |
 
 ## 12. Preguntas abiertas y supuestos
+
+- ⚠️ SUPUESTO: "Nogales" en una lista de embotelladoras = Bebidas Refrescantes de Nogales (BRN); sin datos en el blob.
+- ⚠️ SUPUESTO: moderno inferido (CDF `CADENA TIENDAS CONVE`, Arca `clean_Mexico_ARCA`) mientras el embotellador no lo confirme.
 
 - ⚠️ SUPUESTO: Mérida = clientes de Bepensa en el municipio Mérida (Yucatán); CDMX = clientes de Femsa en el estado
   Ciudad de México. Bepensa no opera en CDMX.
@@ -202,4 +217,5 @@ flowchart LR
 | RF-09 | `inegi.py` | — |
 | RF-10, RF-11 | `cadenas.py`, `cadenas_excel.py` | `Cadenas.test_territorios` |
 | RF-12 | `tablero.py`, `comparativo.py` | — (verificado en navegador) |
+| RF-15 | `inventario.py`, `src/config/inventario.py` | `Inventario.*` |
 | RNF-01 | `mapa.py`, `tablero.py`, `comparativo.py` | `Evaluacion.test_mapa_sin_coordenadas_de_pdv` |

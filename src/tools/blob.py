@@ -2,6 +2,7 @@
 
 La cadena viene de .env (AZURE_STORAGE_CONNECTION_STRING, con o sin espacios alrededor del "=") y nunca se imprime.
 """
+import io
 import os
 from functools import cache
 
@@ -30,6 +31,40 @@ def ultima_corrida(prefijo):
         return None, {}
     fecha = max(n[len(prefijo):].split("/")[0] for n in archivos)
     return fecha, {n: s for n, s in archivos.items() if n.startswith(f"{prefijo}{fecha}/")}
+
+
+class Rango(io.RawIOBase):
+    """Blob como archivo de solo lectura con descargas por rango: pyarrow lee solo el pie y las columnas pedidas,
+    y de un CSV se puede pedir solo el comienzo (cabecera) sin bajar todo."""
+
+    def __init__(self, cont, nombre, tamano):
+        self.bc, self.size, self.pos = contenedor(cont).get_blob_client(nombre), tamano, 0
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, off, desde=0):
+        self.pos = off if desde == 0 else self.pos + off if desde == 1 else self.size + off
+        return self.pos
+
+    def read(self, n=-1):
+        n = self.size - self.pos if n is None or n < 0 else min(n, self.size - self.pos)
+        if n <= 0:
+            return b""
+        datos = self.bc.download_blob(offset=self.pos, length=n, max_concurrency=4).readall()
+        self.pos += len(datos)
+        return datos
+
+    def readinto(self, b):
+        datos = self.read(len(b))
+        b[:len(datos)] = datos
+        return len(datos)
 
 
 def descargar(nombre, tamano):

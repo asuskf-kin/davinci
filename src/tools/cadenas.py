@@ -19,6 +19,7 @@ Salida (solo local): outputs/{AAAAMMDD}_cadenas_{analisis}_{pais}/cadenas_{anali
 import argparse
 import difflib
 import json
+import re
 import unicodedata
 from datetime import date, datetime
 
@@ -44,8 +45,11 @@ def _aproximada(limpio, alias):
     """Primera cadena cuyo alias se parece (≥ SIMILITUD) a una palabra o a dos palabras juntas del nombre."""
     pal = limpio.split()
     cands = [p for p in pal if len(p) >= 4] + [a + b for a, b in zip(pal, pal[1:]) if len(a + b) >= 5]
+    # largo a ±1 letra del alias: un error de dedo (WALTMART, WAL MAR) sí; "SUPER AMAYA" → SUPERAMAYA (0.889 vs SUPERAMA)
+    # no, es otra palabra pegada (usuario, 2026-11-19)
     for k, als in alias.items():
-        if any(difflib.SequenceMatcher(None, c, a).ratio() >= cfg.SIMILITUD for c in cands for a in als):
+        if any(abs(len(c) - len(a)) <= 1 and difflib.SequenceMatcher(None, c, a).ratio() >= cfg.SIMILITUD
+               for c in cands for a in als):
             return k
     return None
 
@@ -65,10 +69,16 @@ def clasificar(nombres, claves):
     for k in claves:
         m = cadena.isna() & n.str.contains(cfg.CADENAS[k]["si"], regex=True) & ~excl[k]
         cadena[m], metodo[m] = k, "nombre"
-    # alias = una palabra o 2–3 palabras seguidas que EMPIEZAN con el alias ("OXXO12605", "SAM S CLUB"; no "BOX XOLALPA")
-    juntas = limpio.map(lambda s: (lambda w: w + [a + b for a, b in zip(w, w[1:])] + [a + b + c for a, b, c in zip(w, w[1:], w[2:])])(s.split()))
+    # alias = una palabra que EMPIEZA con el alias ("OXXO12605") o 2–3 palabras seguidas que, juntas, SON el alias (con
+    # dígitos al final como mucho: "SAM S CLUB", "SUPER AKI 12"). Si bastara con empezar, "SUPER AMAYA" → SUPERAMAYA
+    # sería Walmart por SUPERAMA (usuario, 2026-11-19); "BOX XOLALPA" tampoco es OXXO.
+    def _alias(s, als):
+        w = s.split()
+        juntas = [a + b for a, b in zip(w, w[1:])] + [a + b + c for a, b, c in zip(w, w[1:], w[2:])]
+        return any(x.startswith(a) for x in w for a in als) or any(re.fullmatch(re.escape(a) + r"\d*", x) for x in juntas for a in als)
+
     for k in claves:
-        m = cadena.isna() & ~excl[k] & juntas.map(lambda ws, als=cfg.ALIAS.get(k, []): any(x.startswith(a) for x in ws for a in als))
+        m = cadena.isna() & ~excl[k] & limpio.map(lambda s, als=cfg.ALIAS.get(k, []): _alias(s, als))
         cadena[m], metodo[m] = k, "nombre limpio"
     resto = cadena.isna() & limpio.ne("")
     alias = {k: cfg.ALIAS[k] for k in claves if k in cfg.ALIAS}

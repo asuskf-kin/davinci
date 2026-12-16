@@ -1,6 +1,6 @@
 ---
 name: dwh-navegacion
-description: "Mapa del datawarehouse de Kin/KO en Azure Blob para saber por dónde moverse: contenedores, capas (bronze, silver, gold), rutas de clientes, catálogo, mapeo, ventas y resultados del modelo Customer Potential, columnas por embotellador, qué archivo responde qué pregunta, qué bajar (y qué no) y trampas conocidas (mes incompleto, mayúsculas, rutas fuera de norma). Usar antes de cualquier análisis sobre datos de clientes, productos, ventas o potencial de un embotellador o país, o cuando pidan explorar, inventariar o ubicar datos en el blob."
+description: "Mapa del datawarehouse de Kin/KO en Azure Blob para saber por dónde moverse: contenedores, capas (bronze, silver, gold), rutas de clientes, catálogo, mapeo, ventas y resultados del modelo Customer Potential, columnas por embotellador, qué archivo responde qué pregunta, qué bajar (y qué no) y trampas conocidas (mes incompleto, mayúsculas, rutas fuera de norma). Usar antes de cualquier análisis sobre datos de clientes, productos, ventas o potencial de un embotellador o país, o cuando pidan explorar, inventariar o ubicar datos en el blob. También para inventariar clients bottler por embotelladora (¿moderno?, ¿tradicional?, con lat/long, fecha, path, JSON; comando inventario) y resolver nombres que pueden ser lugar o embotelladora (Nogales = BRN)."
 ---
 
 # Navegar el datawarehouse (usuario, 2026-10-30)
@@ -27,7 +27,7 @@ listar y bajar al espejo `data/`; nunca subir, copiar ni borrar (el hook pide OK
 | `prospecting-data` | El datawarehouse: `drop_zone/` (crudo, no se usa) · `bronze/` · `silver/` · `gold/` |
 | `ko-customer-potential-service` | Resultados del modelo: `processed_data/{pais3}/{emb}[_custom_x \| _bodyarmor]/{AAAAMMDD}/results/conservative_scenario.csv` (+ `json_config.json`). Fuera de la norma del DWH: usar solo si el usuario lo pide |
 | `ko-processed-data` | AltScore y procesos del modelo (p. ej. `ko-db/femsa_mx_complete_may_2026/…parquet`) |
-| otros (`ko-raw-data`, `ko-cleaned-data`, `dataplorraw`…) | Fuera del alcance del agente salvo pedido explícito |
+| otros (`ko-raw-data`, `ko-cleaned-data`, `dataplorraw`…) | Fuera del alcance del agente salvo pedido explícito (mapa de dónde hay clientes MX: `clientes-mx.md`) |
 
 ## Rutas de la norma (minúsculas, `{pais}` ISO-2, `{emb}` en minúsculas)
 
@@ -83,6 +83,16 @@ Identificadores (`pos_id`, `product_id`) siempre como texto.
   (KK WALMART, SUPER CENTRO, FARMA, COSCO).
 - **No son tiendas**: comedores, oficinas, CEDIS, vending (`TIPOS_PUNTO`): se marcan (tipo de punto + alerta) pero se
   CUENTAN como PdV en todos los conteos, para que todo cuadre con "# PdV" (usuario, 2026-11-02).
+- **Clientes MX con canal moderno / lat-long / linaje de `altscore_traditional`**: ver `clientes-mx.md` (inventario de
+  toda la cuenta, 2026-11-18). Por embotelladora (¿moderno?/¿tradicional?, fecha, path, JSON): comando
+  `inventario` y su metodología en `clientes-mx.md` → "Inventario de clients bottler". Nogales = embotelladora BRN, sin datos. Solo Femsa 202604 y Bepensa 202605 traen moderno explícito y vigente.
+- **Clientes Chile (Embonor)**: ver `clientes-cl.md` (9 bases distintas con lat/long, sin canal moderno: TRADICIONAL vs
+  COMER Y BEBER; extractos NSR 2026 sin coordenadas). Caja Chile en `rastreo.CAJA["cl"]`.
+- **Buscar en el blob sin morir en el intento** (usuario, 2026-11-18): nunca `list_blobs()` de una cuenta o contenedor
+  entero (horas; `c-vecchio-test` tiene miles de part-files). Ir por niveles con `walk_blobs(delimiter="/")`, filtrar
+  carpetas por `mex|mx`, contar cada carpeta Spark (`part-*`) como un solo dataset y leer **solo cabeceras**: parquet
+  por rango (pie + columnas pedidas) y CSV los primeros 256 KB; leer completo solo a los finalistas.
+- **pandas 3**: `astype(str)` deja los NaN como float → `fillna("")` antes de unir o de usar `.str`.
 - **`.env`**: `AZURE_STORAGE_CONNECTION_STRING` con espacios alrededor del `=`; nunca imprimirla.
 - **Excel abierto** (Windows): no se puede sobrescribir; el código guarda una copia con la hora; luego borrar la copia.
 
