@@ -11,7 +11,8 @@ CADENAS = {
              "formatos": [("OXXO Gas", r"\bGAS\b"), ("OXXO Tienda", None)]},
     "walmart": {"nombre": "Walmart", "si": r"WAL[\s\-\.]?MART|SUPERAMA|SUPER\s?CENTER", "no": r"^KK\b|BODEGA|AURRERA|SAM'?S|SUPER CENTRO|FARMA",
                 "formatos": [("Walmart Express", r"EXPRESS|SUPERAMA"), ("Walmart Supercenter", None)]},
-    "costco": {"nombre": "Costco", "si": r"COSTCO", "no": r"\bCOSCO\b",  # COSCO = Coscomatepec (no es Costco)
+    # COSCO = Coscomatepec; COSTO = palabra común que el paso aproximado tomaba por Costco (2026-11-19). Ninguno es Costco
+    "costco": {"nombre": "Costco", "si": r"COSTCO", "no": r"\bCOSCO\b|\bCOSTO\b",
                "formatos": [("Costco", None)]},
     "bodega_aurrera": {"nombre": "Bodega Aurrerá", "si": r"AURRERA", "no": None,
                        "formatos": [("Mi Bodega / Express", r"MI BODEGA|EXPRESS"), ("Bodega Aurrerá", None)]},

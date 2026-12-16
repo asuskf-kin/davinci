@@ -39,12 +39,16 @@ se versionan.
 .claude/skills/        conocimiento: dwh-navegacion, pitch-hook-kin, cadenas-retail, evaluacion-cp, marca Kin, UX…
 .claude/settings.json  hook que pide OK antes de cualquier escritura en el blob
 .claude/launch.json    servidor "entregables" (puerto 8772) para ver los HTML de outputs/
-src/main.py            entrada única: evaluar | cadenas
-src/config/            settings (capas, rutas) · cadenas (reglas de cadena, alias, columnas por embotellador)
+src/main.py            entrada única: evaluar | cadenas | rastreo | inventario
+src/config/            settings (capas, rutas) · cadenas (reglas de cadena, alias, columnas por embotellador) · rastreo · inventario
 src/runtime/           executor (bitácora) · sandbox (hook)
-src/tools/             blob · dwh · inegi · marca · evaluacion/excel/mapa · cadenas/cadenas_excel/tablero/comparativo
+src/tools/             blob · dwh · inegi · marca · evaluacion/excel/mapa · cadenas/cadenas_excel/tablero/comparativo · rastreo · inventario
 tests/                 pruebas del arnés
 SPEC.md                especificación (requisitos RF-xx y reglas)
+docs/                  guías por comando (arquitectura, paso a paso, errores)
+prompts/               prompts listos para pegar en Claude Code
+PROGRESS.md            handoff: qué está hecho, qué falta, siguiente paso (leer al empezar)
+DECISIONS.md           decisiones y su porqué
 ```
 
 ## Cómo piensa el agente
@@ -61,9 +65,13 @@ Abrir el repo en Claude Code y pedir, por ejemplo:
 - "Evalúa Customer Potential hydration de Femsa y Bepensa" → skill `evaluacion-cp`
 - "Analiza las cadenas OXXO, Walmart y Costco" → skill `cadenas-retail`
 - "Compara Mérida de Bepensa con CDMX de Femsa en OXXO, Walmart y las demás cadenas" → `cadenas-retail` con territorios
+- "Busca los clients bottler de ARCA, BEPENSA, FEMSA, RICA, COLIMA, CDF y Nogales: ¿moderno, tradicional, fecha, dónde?" → comando `inventario`
+- "¿Cuántos OXXO con lat/long hay por embotellador?" → comando `rastreo`
 
 Prompts listos para reproducir un entregable sin refinamiento (solo se cambian los parámetros): [`prompts/`](prompts/).
 Comparar ciudades por cadena (y agregar otra ciudad): [`prompts/comparar-ciudades-cadenas.md`](prompts/comparar-ciudades-cadenas.md).
+Inventario de clients bottler: [`prompts/inventario-clients-bottler.md`](prompts/inventario-clients-bottler.md) · guía completa en
+[`docs/inventario-clients-bottler.md`](docs/inventario-clients-bottler.md).
 
 ## Comandos (los corre el agente; también a mano)
 
@@ -72,6 +80,8 @@ Comparar ciudades por cadena (y agregar otra ciudad): [`prompts/comparar-ciudade
 | `uv run python -m src.main evaluar --pais mx --analisis hydration --embotelladores femsa,bepensa` | `outputs/{fecha}_cp_hydration_mx/`: Excel (resumen, segmentos, listas para recuperar y crecer) y mapa de hexágonos |
 | `uv run python -m src.main cadenas --cadenas oxxo,walmart,costco` | `outputs/{fecha}_cadenas_hydration_mx/`: UN Excel con fórmulas (formato del Excel OXXO_Walmart_Costco_Nacional) y tablero HTML |
 | `uv run python -m src.main cadenas --cadenas oxxo,walmart --otras --territorios "Mérida=bepensa:Yucatán/Mérida;CDMX=femsa:Ciudad de México"` | `outputs/{fecha}_cadenas_hydration_merida_cdmx/`: Excel con Comparativo y banda "Nunca compraron" en el Resumen; tablero (Ver: Territorio de operación / Por ciudad) con mapa dividido, tendencias, productos, franquicias y Nunca compraron; filtros con "Todas" y "✕ Limpiar" |
+| `uv run python -m src.main rastreo --pais mx --cadena oxxo` | `outputs/{fecha}_rastreo_oxxo_mx/`: OXXO (y variantes) con lat/long por embotellador × fecha × archivo, en todas las fuentes de clientes |
+| `uv run python -m src.main inventario --pais mx` | `outputs/{fecha}_clients_bottler_mx/`: por embotelladora ¿moderno?/¿tradicional? con lat/long, fecha, path y JSON; termina en `VERIFICACIÓN OK` |
 
 Pruebas: `uv run python -m unittest discover -s tests -t .`
 
@@ -85,7 +95,8 @@ Pruebas: `uv run python -m unittest discover -s tests -t .`
 | silver | `silver/ko/{pais}/{emb}/clients/{analisis}_modern/{fecha}/…_catalog.csv` | clientes que compran (evaluar) |
 | gold | `gold/ko/{pais}/{emb}/customer_potencial/{analisis}/{fecha}/Results for Bottler/` | potencial del modelo |
 
-Siempre la corrida (fecha) más reciente de cada ruta. Nunca `drop_zone/` crudo. Estado y municipio: INEGI.
+Siempre la corrida (fecha) más reciente de cada ruta. Nunca `drop_zone/` crudo, salvo `rastreo` e `inventario`, que
+lo leen (solo lectura) porque son inventarios de fuentes; ver `DECISIONS.md`. Estado y municipio: INEGI.
 
 ## Ver los HTML
 

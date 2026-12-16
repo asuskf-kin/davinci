@@ -7,7 +7,11 @@ mínimo, solo de bronze para arriba), **cómo analizarlo** (periodo comparable, 
 
 Arnés sobre **Claude Code** (sin API propia): Claude Code es el cerebro y el bucle; este archivo y las skills son el
 prompt; `src/` son las herramientas (`uv run python -m src.main <comando>`). Proyecto **uv** (`uv sync`; Python ≥ 3.14).
-Especificación: `SPEC.md`. Uso: `README.md`. Pruebas: `uv run python -m unittest discover -s tests -t .`
+Especificación: `SPEC.md`. Uso: `README.md`. Guías por comando: `docs/`. Pruebas: `uv run python -m unittest discover -s tests -t .`
+
+**Al empezar** una sesión: leer `PROGRESS.md` (handoff) y `DECISIONS.md`. **Al cerrar**: actualizar el handoff de
+`PROGRESS.md` (Completado · Roto o sin verificar · Siguiente mejor paso) desde la salida real de las pruebas, y pasar a
+`DECISIONS.md` lo decidido en el chat.
 
 ## Cómo trabaja ante un pedido nuevo
 
@@ -41,6 +45,8 @@ Especificación: `SPEC.md`. Uso: `README.md`. Pruebas: `uv run python -m unittes
 
 `prompts/comparar-ciudades-cadenas.md`: comparar ciudades/embotelladores por cadena en un solo paso, sin código nuevo
 (una corrida de `cadenas` + QA por script). Para pedidos parecidos, partir de ahí.
+`prompts/inventario-clients-bottler.md`: por embotelladora, ¿moderno?/¿tradicional? con lat/long, fecha, path y JSON
+(una corrida de `inventario`). "Nogales" junto a otras embotelladoras = la embotelladora BRN (sin datos), no el municipio.
 
 ## Mapa de skills
 
@@ -57,11 +63,19 @@ Especificación: `SPEC.md`. Uso: `README.md`. Pruebas: `uv run python -m unittes
 ## Herramientas (`src/`)
 
 ```
-src/main.py                entrada única: evaluar | cadenas   (bitácora en state/corridas.jsonl)
+src/main.py                entrada única: evaluar | cadenas | rastreo | inventario   (bitácora en state/corridas.jsonl)
 src/runtime/               executor (bitácora) · sandbox (hook del blob)
-src/config/                settings (CAPAS, rutas, salida) · cadenas (reglas de cadena, alias, tipos de punto, columnas)
-src/tools/                 blob · dwh · inegi · marca · evaluacion+excel+mapa · cadenas+cadenas_excel+tablero+comparativo
+src/config/                settings (CAPAS, rutas, salida) · cadenas (reglas de cadena, alias, tipos de punto, columnas) · rastreo · inventario (bases y reglas de canal)
+src/tools/                 blob · dwh · inegi · marca · evaluacion+excel+mapa · cadenas+cadenas_excel+tablero+comparativo · rastreo · inventario
 ```
+
+`rastreo --pais mx --cadena oxxo`: inventario de una cadena (y sus variantes de nombre) en TODAS las fuentes de clientes
+del país, incluido legado y drop_zone por pedido del usuario. Procesa fuente por fuente las que tienen lat/long y luego
+infiere solo con lo procesado (embotellador × tipo de fuente × fecha × # con lat/long). Detalle en `dwh-navegacion/clientes-mx.md`.
+
+`inventario --pais mx`: clients bottler por embotelladora (solo PdV con lat/long): ¿moderno?, ¿tradicional?, fecha,
+path y distribución en JSON; base principal por canal = la que más PdV trae. Bases y reglas en `src/config/inventario.py`;
+metodología en `dwh-navegacion/clientes-mx.md` (sección "Inventario de clients bottler").
 
 ```bash
 uv run python -m src.main evaluar --pais mx --analisis hydration --embotelladores femsa,bepensa
