@@ -3,6 +3,27 @@
 Al iniciar una sesión (plantilla T5 de `harness-prompting`): leer este archivo y `DECISIONS.md`, correr
 `uv run python -m unittest discover -s tests -t .` y seguir desde "Siguiente mejor paso".
 
+## Handoff 2026-12-23
+
+### Completado
+- **Auditoría de prompts** (`/doctor prompt-audit`, modelo Opus 5.6) aplicada a `CLAUDE.md` y 13 skills del proyecto. Solo
+  texto: ningún `.py` cambió. Lo que más importa:
+  - `customer-potential-kin`: el slide 14 trae el mapa de Femsa Venezuela si no se pasa `--map-image`, y sin `canal` el
+    deck sale rotulado "Canal tradicional".
+  - `cadenas-retail`, `pitch-hook-kin`, `CLAUDE.md`: el hook Mérida vs CDMX ya no compara revenue por tienda (11 vs 12 meses).
+  - `banner-design`: sin las skills y scripts que no existen; `ui-ux-pro-max`: reglas largas movidas a `references/`.
+
+### Roto o sin verificar
+- **Pruebas sin correr**: el hook `scan-secrets.sh` de un plugin agota su tiempo y bloquea todo comando de Bash en Claude
+  Code. Correrlas a mano antes del merge.
+- `customer-potential-kin`: no se generó un deck de prueba. `references/insight-slides.md` sigue
+  describiendo el slide 12 anterior y `csv-schema.md` no lista `canal` ni `pais`. `clientes-mx.md:35` dice que
+  una sola base de Arca trae moderno, pero la línea 37 y `src/config/inventario.py` tienen otra.
+- Decks de Customer Potential hechos con la plantilla del 2026-10-23: revisar mapa del slide 14 y rótulo de canal.
+
+### Siguiente mejor paso
+- Arreglar el tiempo de espera del hook, correr las pruebas y generar un deck de moderno con `canal` y `--map-image`.
+
 ## Handoff 2026-12-02
 
 ### Completado

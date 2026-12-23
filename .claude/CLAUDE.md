@@ -7,7 +7,7 @@ mínimo, solo de bronze para arriba), **cómo analizarlo** (periodo comparable, 
 
 Arnés sobre **Claude Code** (sin API propia): Claude Code es el cerebro y el bucle; este archivo y las skills son el
 prompt; `src/` son las herramientas (`uv run python -m src.main <comando>`). Proyecto **uv** (`uv sync`; Python ≥ 3.14).
-Especificación: `SPEC.md`. Uso: `README.md`. Guías por comando: `docs/`. Pruebas: `uv run python -m unittest discover -s tests -t .`
+Especificación: `SPEC.md`. Uso: `README.md`. Guía de `inventario`: `docs/inventario-clients-bottler.md`. Pruebas: `uv run python -m unittest discover -s tests -t .`
 
 **Al empezar** una sesión: leer `PROGRESS.md` (handoff) y `DECISIONS.md`. **Al cerrar**: actualizar el handoff de
 `PROGRESS.md` (Completado · Roto o sin verificar · Siguiente mejor paso) desde la salida real de las pruebas, y pasar a
@@ -20,7 +20,7 @@ Especificación: `SPEC.md`. Uso: `README.md`. Guías por comando: `docs/`. Prueb
 2. **Ubicar los datos** con la skill **`dwh-navegacion`** (mapa del blob, columnas por embotellador, trampas).
    Si no existe lo pedido: decirlo y parar; nunca tomar otro archivo por cuenta propia.
 3. **Reusar herramientas** antes de escribir código: `dwh.py`, `cadenas.py`, `inegi.py`, `marca.py`, comandos
-   `evaluar` y `cadenas`. Código nuevo: reutilizable (país, embotellador, análisis, cadenas, territorios = parámetros;
+   `evaluar`, `cadenas`, `rastreo` e `inventario`. Código nuevo: reutilizable (país, embotellador, análisis, cadenas, territorios = parámetros;
    reglas en `src/config/`), estilo `ponytail`.
 4. **Analizar** con reglas firmes: periodo comparable, mes incompleto fuera, comparación justa, POR VERIFICAR lo que
    falta, validar sin borrar.
@@ -98,5 +98,6 @@ Ver HTML: servidor `entregables` de `.claude/launch.json` (puerto 8772, sirve `o
 - `evaluar` → `outputs/20261030_cp_hydration_mx/` (Femsa 38,688 compradores con potencial; Bepensa 3,192 sin gold).
 - `cadenas` nacional → `outputs/20261102_cadenas_hydration_mx/`.
 - Mérida (Bepensa) vs CDMX (Femsa), OXXO · Costco · Walmart · Otras cadenas → `outputs/20261102_cadenas_hydration_merida_cdmx/`
-  (hook: CDMX 3.9× más PdV, pero Mérida $35.2K vs $21.2K por tienda compradora; ambas caen vs año anterior,
-  Mérida −13.7% y CDMX −22.0%; todos los PdV: 2,811; nunca compraron 191 = 6.8%: Mérida 39 de 575, CDMX 152 de 2,236).
+  (hook: CDMX tiene 3.9× más PdV, pero cae más vs año anterior: −22.0% vs −13.7% de Mérida; el revenue por tienda
+  compradora no se compara, son 11 vs 12 meses: ver `cadenas-retail`; todos los PdV: 2,811; nunca compraron 191 = 6.8%:
+  Mérida 39 de 575, CDMX 152 de 2,236).

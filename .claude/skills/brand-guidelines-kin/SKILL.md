@@ -527,7 +527,7 @@ The minimum unit of measurement for all layouts is **the width of the hexagon sy
 3. **Geometric precision** — hexagons, clean edges, no rounded organic shapes
 4. **Monochromatic base** — the grayscale palette carries the weight; Yellow punctuates
 5. **No gradients** — flat color only throughout the graphic system
-6. **Consistent photographic treatment** — grayscale filter on all photography
+6. **Consistent photographic treatment** — the §04 gradient map (duotone) on all photography
 7. **Hexagon as accent** — 1–2 per composition, point-up; never a background pattern or honeycomb wallpaper
 8. **Rounded corners** — content boxes and cards use a **12px** radius (the soft card scale); full-pill (`999px`) only for small status pills/toggles. Never 0px, never fully circular, never only some corners
 9. **Token-driven** — pull color, type, spacing, and radius from the design tokens (`assets/tokens/colors_and_type.css`). Per Kin Design System adherence: **no hard-coded raw hex or px**, and **no external fonts/CDNs** — use `var(--…)` and local fonts. If a value has no token, stop and flag it rather than inventing one
@@ -550,7 +550,7 @@ Decks deliberately alternate light and dark surfaces so they don't read as one f
 - **Section dividers**: photo + a **Yellow hexagon-point (chevron)** — the pointed tip of a hexagon entering the slide, as in reference slide 03, **not a plain rectangular yellow stripe/band** — with a numbered box (`01`, `02`…) and section title in Space Grotesk. Build it from an approved hexagon file (or a regular 6-sided polygon at original proportion), never a flat rectangle. Three background variants (below); alternate them between dividers. Each divider carries the **all-black Kin logo bottom-right on the yellow panel** — placed from file, a brand mark, not the footer. **No content footer and no confidentiality mark.**
 - **Content slides**: Yellow for key data callouts; Albert Sans for body copy. Two-element footer only (see below).
 - **Data/chart slides**: Yellow as primary series, Grays for secondary.
-- **Team slides**: Photo in hexagon crop with Gray filter; name in Space Grotesk, role in Albert Sans.
+- **Team slides**: Photo in hexagon crop with the §04 gradient map; name in Space Grotesk, role in Albert Sans.
 - **Timeline/project slides**: Yellow for active/current state; Gray for past/future.
 - **Closing slide**: handles its own sign-off; **never carries the content footer**. Use "Leave it to Kin." here only if explicitly requested (per the sign-off rule).
 
@@ -712,7 +712,7 @@ last one right-aligned) — with dot bullets. Bottom-left, a **black hexagon blo
 (Yellow bar + `kinanalytics.com`) sits top-left. A large **panel hexagon** carries the
 identity block — country flag, name in large **Space Grotesk**, role in a tracked chip, and
 the team line — with the collaborator's **portrait inside an overlapping hexagon** on the
-right (grayscale treatment, per the §04 photography rules). The **"Kin" logo from file**
+right (gradient-map treatment, per the §04 photography rules). The **"Kin" logo from file**
 sits bottom-right. The `data-theme` attribute on `<html>` switches **Light** (default: gray
 canvas, Yellow panel, black chip with Yellow text, black logo) and **Dark** (dark canvas,
 light panel, Yellow chip with black text, white logo) — the panel, chip, URL, portrait

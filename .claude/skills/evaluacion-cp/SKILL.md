@@ -12,10 +12,10 @@ Se apoya en **`dwh-navegacion`** (dónde están los datos) y **`pitch-hook-kin`*
 
 - **Nunca se sube nada a Azure** (usuario, 2026-10-30): solo `list_blobs` y descargas a `data/` (espejo local; no
   baja de nuevo lo que ya está con el mismo tamaño). El hook `src/runtime/sandbox.py` pide OK si algo intenta escribir.
-- **Solo paths del datawarehouse** (SPEC §8.1), la corrida (fecha) más reciente de cada uno:
+- **Solo paths del datawarehouse** (tabla de rutas de `dwh-navegacion`), la corrida (fecha) más reciente de cada uno:
   `silver/ko/{pais}/{emb}/clients/{analisis}_modern/`, `bronze/ko/{pais}/{emb}/sales/{analisis}/`,
   `bronze/…/product_mapping/{analisis}/`, `gold/ko/{pais}/{emb}/customer_potencial/{analisis}/`.
-  Sin silver o sin ventas → para (regla 13). Sin gold → potencial **POR VERIFICAR** (no se estima, regla 9).
+  Sin silver o sin ventas → para (SPEC §10). Sin gold → potencial **POR VERIFICAR** (no se estima, RN-05).
 - **Salida**: `outputs/{AAAAMMDD}_cp_{analisis}_{pais}/` en la raíz del repo (fuera de git):
   `cp_{analisis}_{pais}.xlsx`, `cp_{analisis}_{pais}_mapa.html`, `evaluacion_metadata.json`.
 - **Periodo**: últimos 12 meses contra **los mismos meses** del año anterior. Si el último mes trae < 70% de la

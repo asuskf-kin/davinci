@@ -45,7 +45,7 @@ listar y bajar al espejo `data/`; nunca subir, copiar ni borrar (el hook pide OK
 y `silver|gold/customer_potential/…` (legado, "potential" con t, mayúsculas), `silver/prospection/…`.
 Productos = **siempre el catálogo validado**, nunca products_nsr.
 
-## Qué hay hoy (2026-10-30)
+## Qué había el 2026-10-30 (confirmar la fecha vigente con `blob.ultima_corrida(prefijo)`)
 
 - **mx · femsa**: clientes 20261029 (80,187 moderno), catálogo/mapeo/ventas hydration 20261029, silver
   `hydration_modern/20261029` (38,688 compradores), **gold hydration 20261029** (potencial).
@@ -80,12 +80,13 @@ Identificadores (`pos_id`, `product_id`) siempre como texto.
   municipio más cercano con alerta. Si piden una ciudad (Mérida), no mostrar el estado (Yucatán).
 - **Franquicia por nombre**: el nombre del cliente trae la cadena con ruido ("O X X O", "WAL - MART", "SAM´S"); usar
   `cadenas.clasificar` (regex → nombre limpio → aproximado con alerta) y exclusiones en `src/config/cadenas.py`
-  (KK WALMART, SUPER CENTRO, FARMA, COSCO).
+  (campo `no` de cada cadena).
 - **No son tiendas**: comedores, oficinas, CEDIS, vending (`TIPOS_PUNTO`): se marcan (tipo de punto + alerta) pero se
   CUENTAN como PdV en todos los conteos, para que todo cuadre con "# PdV" (usuario, 2026-11-02).
 - **Clientes MX con canal moderno / lat-long / linaje de `altscore_traditional`**: ver `clientes-mx.md` (inventario de
   toda la cuenta, 2026-11-18). Por embotelladora (¿moderno?/¿tradicional?, fecha, path, JSON): comando
-  `inventario` y su metodología en `clientes-mx.md` → "Inventario de clients bottler". Nogales = embotelladora BRN, sin datos. Solo Femsa 202604 y Bepensa 202605 traen moderno explícito y vigente.
+  `inventario` y su metodología en `clientes-mx.md` → "Inventario de clients bottler". Nogales = embotelladora BRN, sin datos. Traen moderno explícito y vigente Femsa 202604, Bepensa 202605 y
+  Arca 2026_09 (NSR; solo 5.6% de sus filas con coordenada). Lista completa en `src/config/inventario.py`.
 - **Clientes Chile (Embonor)**: ver `clientes-cl.md` (9 bases distintas con lat/long, sin canal moderno: TRADICIONAL vs
   COMER Y BEBER; extractos NSR 2026 sin coordenadas). Caja Chile en `rastreo.CAJA["cl"]`.
 - **Buscar en el blob sin morir en el intento** (usuario, 2026-11-18): nunca `list_blobs()` de una cuenta o contenedor
@@ -100,4 +101,4 @@ Identificadores (`pos_id`, `product_id`) siempre como texto.
 
 `src/tools/blob.py` (listar/bajar) · `dwh.py` (`bajar`, `ventas` con periodo comparable, `catalogo`, `potencial`) ·
 `inegi.py` · `cadenas.py` (`clasificar`, `limpiar`, `cargar` = base completa de un embotellador) · `marca.py`.
-Comandos: `uv run python -m src.main evaluar|cadenas …` (ver `--help`).
+Comandos: `uv run python -m src.main evaluar|cadenas|rastreo|inventario …` (ver `--help`).
