@@ -12,9 +12,11 @@ reglas de UX). Herramienta: `uv run python -m src.main cadenas …` (ver `--help
 
 1. **Clientes validados** de bronze, todos (compren o no).
 2. **Franquicia** (`clasificar`, reglas en `src/config/cadenas.py`): regex sobre el nombre → alias sobre el **nombre
-   limpio** (sin acentos ni signos; letras sueltas unidas: "O X X O" → OXXO; palabras que **empiezan** con el alias:
-   "OXXO12605", "SAM S CLUB", no "BOX XOLALPA") → **aproximado** (similitud ≥ 0.88, alerta "verificar").
-   Exclusiones (`no`): KK WALMART, SUPER CENTRO, FARMA, COSCO (Coscomatepec). Columnas `Franquicia`, `Nombre limpio`,
+   limpio** (sin acentos ni signos; letras sueltas unidas: "O X X O" → OXXO): una palabra que **empieza** con el alias
+   ("OXXO12605") o 2–3 palabras seguidas que juntas **son** el alias, con dígitos al final como mucho ("SAM S CLUB";
+   no "SUPER AMAYA" ni "BOX XOLALPA") → **aproximado** (similitud ≥ 0.88 y largo a ±1 letra del alias, alerta
+   "verificar"). Exclusiones: campo `no` de cada cadena en la configuración (p. ej. Costco excluye COSCO, que es
+   Coscomatepec, y COSTO). Columnas `Franquicia`, `Nombre limpio`,
    `Método franquicia`. Para un país/cadena nueva: agregar la cadena y sus alias en config, correr y revisar los
    "aproximado (verificar)".
 3. **Tipo de punto** (comedor, corporativo, CEDIS, vending, restaurante, accesos/cajas) y **formato** (OXXO Gas/Tienda,
@@ -53,8 +55,9 @@ reglas de UX). Herramienta: `uv run python -m src.main cadenas …` (ver `--help
 
 ## Corrida de referencia (2026-11-02, hydration, OXXO · Costco · Walmart · Otras cadenas)
 
-Mérida (Bepensa) 575 PdV vs CDMX (Femsa) 2,236: CDMX 3.9× más PdV, pero cada tienda compradora de Mérida vende
-$35.2K vs $21.2K; compran hydration ~93% en ambas; revenue 12m cae en las dos (Mérida −13.7%, CDMX −22.0%). Costco no
+Mérida (Bepensa) 575 PdV vs CDMX (Femsa) 2,236: CDMX tiene 3.9× más PdV, pero cae más vs año anterior (−22.0% vs
+−13.7%); compran hydration ~93% en ambas. Revenue por tienda compradora: $35.2K (11 meses) en Mérida y $21.2K
+(12 meses) en CDMX, no comparables entre sí (ver "Pendiente conocido"). Costco no
 tiene venta de hydration en las ventas NSR (compra directo). OXXO vende casi solo Flashlyte (Powerade < 1%).
 Contando todos los PdV (2,811: Mérida 575, CDMX 2,236), nunca compraron hydration 191 (6.8% en ambas ciudades: Mérida 39,
 CDMX 152); por cadena OXXO 12 (0.7%), Walmart 56 (40.6%), Otras cadenas 114 (13.3%), Costco 9 de 9 (100%, POR VERIFICAR

@@ -8,11 +8,13 @@ description: Build a Kin Analytics "Customer Potential / Ultrasegmentación" res
 ## What this produces
 
 A .pptx in the fixed Kin Analytics Customer Potential template, at minimum
-16 slides: slides 1-8 explain the Ultrasegmentación model (fixed, never
-edited), slide 9 states the operation's data inputs, slides 10-13 and 15
-are the bottler's results computed from a CSV, slide 14 is a map
-placeholder left for manual insertion, and slide 16 closes on "corrida
-estándar vs. especial" (fixed).
+16 slides. Slides 2-8 explain the Ultrasegmentación model and slide 16
+closes the deck; `fill_deck.py` leaves those untouched. Slide 1 carries the
+bottler, country and month, slide 9 states the operation's data inputs,
+slides 10-13 and 15 are the bottler's results computed from a CSV, and
+slide 14 is a map screenshot passed with `--map-image`. The template is a
+finished Femsa Venezuela deck, so anything not overwritten still shows that
+client's data.
 
 That base structure is the same every run on purpose — it's what makes the
 deck fast to produce and instantly recognizable as a Kin Analytics
@@ -36,9 +38,8 @@ the same CSV always produces the same deck and there is one place
 
 ## Workflow
 
-0. **Ask which deliverable(s) are needed, before doing anything else** — but
-   default to all three unless the person asks for fewer:
-   the .pptx deck, the interactive HTML map, and the CSV with columns
+0. **Build all three deliverables unless the request names fewer**, without
+   asking: the .pptx deck, the interactive HTML map, and the CSV with columns
    renamed to the `business_english` convention. This changes which steps
    below actually run:
    - **"El deck" / "la presentación" with nothing else specified, or
@@ -62,11 +63,14 @@ the same CSV always produces the same deck and there is one place
    write a `mapping.json` if it can't detect a match; don't rename the user's
    CSV.
 
-2. **Collect the 8 manual inputs by asking in chat** (these aren't in the
+2. **Collect the manual inputs by asking in chat** (these aren't in the
    CSV): embotelladora name, mes/año, tipo de corrida (General/Especial),
    cantidad de registros, fecha de clientes, origen (Bottler/KO/NSR), corte
-   de ventas, fecha AltScore. Save them as `manual_inputs.json` — see the
-   table in `references/csv-schema.md` for the exact keys and an example.
+   de ventas, fecha AltScore, país (`pais`) and canal (`canal`:
+   `tradicional`, `moderno` or `ambos`). Always set `canal`: without it,
+   slides 9 and 10 are labelled "Canal tradicional", even on a moderno run.
+   Save them as `manual_inputs.json` — see the table in
+   `references/csv-schema.md` for the other keys and an example.
 
 3. **Compute the numbers:**
    ```
@@ -82,7 +86,7 @@ the same CSV always produces the same deck and there is one place
 4. **Fill the template:**
    ```
    python scripts/fill_deck.py --template assets/Customer_Potential_Results_Template.pptx \
-       --content content.json --output <Bottler>_CP_Results.pptx
+       --content content.json --output <Bottler>_CP_Results.pptx [--map-image mapa.png]
    ```
 
 5. **Look for a story the standard slides miss.** `content.json` includes a
@@ -97,13 +101,12 @@ the same CSV always produces the same deck and there is one place
 6. **Visual QA before handing it over** — this template has bars and bubbles
    whose *size* is computed from the data (not just their text), so a purely
    textual read of the deck can miss a bar that's the wrong length. Convert
-   to images and look at every one of slides 9-13 and 15 (see the pptx
+   to images and look at every one of slides 9-15 (see the pptx
    skill's "Converting to Images" section for the soffice/pdftoppm
    commands). Check specifically:
    - Slide 10: do the stacked-bar segment widths and the four potential
      bars look proportional to their stated percentages?
-   - Slide 12: are the category bars ordered by size, and does the longest
-     bar belong to the category with the largest stated value?
+   - Slide 12: does each city bar's length match the UC/PDV value next to it?
    - Slide 13: do bubble sizes look proportional to their UC values, and is
      any city/subchannel name overflowing its box (long names can wrap
      oddly since the box widths are fixed)?
@@ -111,10 +114,13 @@ the same CSV always produces the same deck and there is one place
    - Slide 1/8/9: bottler name, month, and the 4 manual data points reading
      correctly and not overlapping the fixed label text.
 
-7. **Slide 14 (static map) is intentionally left untouched** — unless the
-   CSV has latitude/longitude, in which case offer the interactive map
-   instead (next step). Without coordinates, tell whoever's using the deck
-   to drop in a screenshot from their GIS/Tableau tool manually.
+7. **Slide 14 keeps the template's Femsa Venezuela map unless you replace
+   it.** Run step 4 with `--map-image` and a screenshot of this operation's
+   map: the interactive map from step 7b (build it first) when the CSV has
+   latitude/longitude, or one the user provides from their GIS/Tableau tool.
+   With neither, say when you hand over the deck that slide 14 still shows
+   another client's map and must be replaced before the deck is shared. The
+   script only prints a warning.
 
 7b. **If the CSV has coordinates, build the interactive density map too.**
    This is a separate HTML deliverable, not something embedded in the
@@ -144,16 +150,14 @@ the same CSV always produces the same deck and there is one place
 - Slide 13's "N ciudades, M subcanal(es)" headline and the geography
   numbers only ever look at **Very High** clients, matching the template's
   own framing ("PRIORIZACIÓN GEOGRÁFICA · CLIENTES VERY HIGH").
-- Slide 12's categories are always the same fixed 6 (Multi Serve, Coca
-  Cola, Single Serve, Hydration, Nutrition, Sparkling Flavors), scoped to
-  Very High + High clients, matching the template header.
+- Slide 12 compares up to 6 cities by potential per PDV; a city needs at
+  least 1% of the PDVs to rank.
 - For a "corrida especial" (a specific SKU/category combo instead of Total
   Portfolio), pass `categoria_especial` in the manual inputs (e.g.
   `"Hidratación"`) — `generate_content.py` will refuse to run without it
   when `tipo_corrida` is `"Especial"`, and it re-labels both slide 9's
-  portfolio-scope line and slide 11's header automatically. Slides 12 and
-  13's headers are already generic enough ("CLIENTES VH + HIGH", "CLIENTES
-  VERY HIGH") that they don't need adapting.
+  portfolio-scope line and slide 11's header automatically. Slide 13's
+  header is generic ("CLIENTES VERY HIGH") and doesn't need adapting.
 
 ## Files
 
@@ -161,7 +165,8 @@ the same CSV always produces the same deck and there is one place
   (all computed numbers, pre-composed sentences, and the `exploratory`
   section for spotting an extra story). Run this first.
 - `scripts/fill_deck.py` — `content.json` + template → the base 16-slide
-  `.pptx`.
+  `.pptx`. It refuses to save if template text survives (`LEFTOVERS`); it
+  checks text, not pictures.
 - `scripts/restyle_insight_slide.py` — turns a judgment call ("this
   dataset's real story is X") into an extra on-brand slide. Used together
   with the pptx skill's own `add_slide.py`; see `references/insight-slides.md`.
@@ -177,9 +182,6 @@ the same CSV always produces the same deck and there is one place
   `exploratory` section, and how to build an optional extra slide from it.
 - `references/interactive-map.md` — the interactive map's data model, the
   privacy design, and its own required/optional CSV columns (lat/long, GEC).
-- 2026-10-23: the template was replaced by the team's "Customer Potential.pptx" (a finished Femsa Venezuela
-  deck); `fill_deck.py` was re-derived for it (slide 12 is now potential per PDV by city, slide 16 a closing;
-  `--map-image` fills slide 14) and refuses to save if any Venezuela text survives (`LEFTOVERS`).
 - `assets/Customer_Potential_Results_Template.pptx` — the fixed Kin
   Analytics template this skill fills in. If Nico hands over a newer
   corrected version of the template, replace this file — but note that

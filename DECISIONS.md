@@ -3,6 +3,14 @@
 Lo que no se ve en el código y la compactación de una sesión pierde (plantilla T7 de `harness-prompting`). La más
 nueva arriba. Las reglas firmes del usuario están en `.claude/CLAUDE.md`; aquí va el porqué de decisiones puntuales.
 
+## 2026-12-23: se aplica la auditoría de prompts solo dentro del proyecto
+- Motivo: el usuario aprobó el diff propuesto y lo lleva a un PR. Los cambios de `~/.claude` quedan fuera porque afectan a
+  todos sus proyectos y no entran en el repo.
+- Hook de Mérida vs CDMX = PdV (3.9×) y crecimiento (−22.0% vs −13.7%). Rechazado: revenue por tienda compradora, porque
+  suma 11 meses en Mérida y 12 en CDMX.
+- Pendiente de decidir: copias duplicadas de `ponytail`, `buenas-practicas-claude-code` y `harness-prompting`, y las
+  contradicciones de marca en `brand-guidelines-kin`.
+
 ## 2026-12-02: Embonor Chile = ¿Moderno? 0 y "comer y beber" aparte del tradicional
 - Motivo: Embonor solo etiqueta TRADICIONAL y COMER Y BEBER en todas sus bases; no hay cadenas. El 0 es del dato.
   Comer y beber (on premise) se muestra en su propia columna para no inflar "tradicional".

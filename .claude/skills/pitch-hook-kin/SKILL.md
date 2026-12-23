@@ -11,7 +11,7 @@ Ejecutivo en texto: skill `executive-brief-hook`.
 ## El pitch, en orden
 
 1. **Hook**: lo primero que se ve es el dato que cambia la decisión, con número y comparación
-   ("CDMX tiene 3.9× más PdV, pero cada tienda compradora de Mérida vende $35K vs $21K"). Frases-dato cortas, no párrafos.
+   ("CDMX tiene 3.9× más PdV que Mérida, pero cae más: −22.0% vs −13.7%"). Frases-dato cortas, no párrafos.
 2. **Cara a cara**: los mismos indicadores lado a lado para lo que se compara (ciudades, embotelladores, cadenas).
 3. **Dónde y quién**: mapa, top de franquicias/tiendas, qué vende cada uno.
 4. **Cómo va**: tendencia y crecimiento contra el mismo periodo del año anterior.
